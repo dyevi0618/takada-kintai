@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勤怠入力</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Hiragino Sans", sans-serif; margin: 0; background: #f4f6f8; color: #1c2733; }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .sub { color: #5b6b7a; font-size: 14px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input[type="text"], input[type="date"], input[type="time"] {
+    width: 100%; font-size: 18px; padding: 12px; border: 1px solid #cfd8e0; border-radius: 10px; background: #fff;
+  }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .people { display: flex; flex-wrap: wrap; gap: 10px; }
+  .people button, .cats button {
+    font-size: 18px; padding: 14px 20px; border-radius: 12px; border: 2px solid #cfd8e0;
+    background: #fff; cursor: pointer; min-width: 96px;
+  }
+  .people button.sel, .cats button.sel { border-color: #0b7a55; background: #e6f4ee; font-weight: 700; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cats button { font-size: 16px; padding: 10px 14px; min-width: 0; }
+  .break { font-size: 16px; background: #f0f4f8; border-radius: 10px; padding: 12px; margin-top: 14px; }
+  .submit {
+    width: 100%; font-size: 20px; font-weight: 700; padding: 16px; border: none; border-radius: 12px;
+    background: #0b7a55; color: #fff; cursor: pointer; margin-top: 18px;
+  }
+  .submit:disabled { background: #9db8ad; }
+  .msg { font-size: 16px; margin-top: 14px; min-height: 24px; }
+  .msg.ok { color: #0b7a55; font-weight: 700; }
+  .msg.err { color: #c0392b; font-weight: 700; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>勤怠入力</h1>
+  <div class="sub">名前を選んで、時間を入れて送信してください。申請は担当がまとめて行います。</div>
+
+  <div class="card" id="gate">
+    <label for="passcode">合言葉</label>
+    <input type="text" id="passcode" autocomplete="off" placeholder="合言葉を入力">
+    <button class="submit" id="gateBtn">開く</button>
+    <div class="msg" id="gateMsg"></div>
+  </div>
+
+  <div class="card hidden" id="form">
+    <label>名前</label>
+    <div class="people" id="people"></div>
+
+    <label for="date">日付</label>
+    <input type="date" id="date">
+
+    <label>区分</label>
+    <div class="cats" id="cats"></div>
+
+    <div id="times">
+      <div class="row">
+        <div>
+          <label for="start">開始</label>
+          <input type="time" id="start" value="13:00" step="900">
+        </div>
+        <div>
+          <label for="end">終了</label>
+          <input type="time" id="end" value="18:00" step="900">
+        </div>
+      </div>
+      <div class="break" id="breakInfo"></div>
+    </div>
+
+    <button class="submit" id="sendBtn">送信する</button>
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://pzsxtpyjlpzunxkvqqlv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3HfTHGpAq2JBms-IhlZvLw_kiPSXCL3";
+const CATEGORIES = ["出勤", "法定休", "休日", "有給", "欠勤"];
+
+let passcode = localStorage.getItem("kintai_passcode") || "";
+let selectedPerson = "";
+let selectedCategory = "出勤";
+
+const $ = (id) => document.getElementById(id);
+
+async function rpc(name, args) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) {}
+  if (!res.ok) {
+    const m = (data && (data.message || data.hint)) || text || ("HTTP " + res.status);
+    throw new Error(m);
+  }
+  return data;
+}
+
+function breakMinutes() {
+  if (selectedCategory !== "出勤") return 0;
+  const s = $("start").value, e = $("end").value;
+  if (!s || !e) return 0;
+  const [sh, sm] = s.split(":").map(Number);
+  const [eh, em] = e.split(":").map(Number);
+  const span = (eh * 60 + em) - (sh * 60 + sm);
+  if (span >= 480) return 60;
+  if (span >= 360) return 45;
+  return 0;
+}
+
+function refreshBreak() {
+  const b = breakMinutes();
+  $("breakInfo").textContent = b === 0 ? "休憩：なし" : "休憩：" + b + "分（自動）";
+  $("times").classList.toggle("hidden", selectedCategory !== "出勤");
+}
+
+function renderCats() {
+  const box = $("cats");
+  box.innerHTML = "";
+  CATEGORIES.forEach((c) => {
+    const btn = document.createElement("button");
+    btn.textContent = c;
+    btn.className = c === selectedCategory ? "sel" : "";
+    btn.onclick = () => { selectedCategory = c; renderCats(); refreshBreak(); };
+    box.appendChild(btn);
+  });
+}
+
+async function openForm() {
+  const names = await rpc("kintai_people_list", { p_passcode: passcode });
+  const box = $("people");
+  box.innerHTML = "";
+  names.forEach((n) => {
+    const btn = document.createElement("button");
+    btn.textContent = n;
+    btn.onclick = () => {
+      selectedPerson = n;
+      [...box.children].forEach((b) => b.classList.toggle("sel", b.textContent === n));
+    };
+    box.appendChild(btn);
+  });
+  if (names.length === 1) box.children[0].click();
+  $("gate").classList.add("hidden");
+  $("form").classList.remove("hidden");
+}
+
+$("gateBtn").onclick = async () => {
+  passcode = $("passcode").value.trim();
+  $("gateMsg").textContent = "";
+  try {
+    await openForm();
+    localStorage.setItem("kintai_passcode", passcode);
+  } catch (err) {
+    $("gateMsg").className = "msg err";
+    $("gateMsg").textContent = "合言葉が違うみたいです。";
+  }
+};
+
+$("sendBtn").onclick = async () => {
+  const msg = $("msg");
+  msg.className = "msg";
+  if (!selectedPerson) { msg.className = "msg err"; msg.textContent = "名前を選んでください。"; return; }
+  if (!$("date").value) { msg.className = "msg err"; msg.textContent = "日付を選んでください。"; return; }
+  if (selectedCategory === "出勤" && (!$("start").value || !$("end").value || $("end").value <= $("start").value)) {
+    msg.className = "msg err"; msg.textContent = "開始・終了の時間を確認してください。"; return;
+  }
+  $("sendBtn").disabled = true;
+  try {
+    await rpc("kintai_submit", {
+      p_passcode: passcode,
+      p_person: selectedPerson,
+      p_date: $("date").value,
+      p_category: selectedCategory,
+      p_start: selectedCategory === "出勤" ? $("start").value : null,
+      p_end: selectedCategory === "出勤" ? $("end").value : null,
+      p_break: breakMinutes()
+    });
+    msg.className = "msg ok";
+    msg.textContent = "送信しました。ありがとうございます。";
+  } catch (err) {
+    msg.className = "msg err";
+    msg.textContent = "送信できませんでした：" + err.message;
+  } finally {
+    $("sendBtn").disabled = false;
+  }
+};
+
+$("start").onchange = refreshBreak;
+$("end").onchange = refreshBreak;
+$("date").value = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+renderCats();
+refreshBreak();
+if (passcode) {
+  $("passcode").value = passcode;
+  openForm().catch(() => { localStorage.removeItem("kintai_passcode"); });
+}
+</script>
+</body>
+</html>
