@@ -131,6 +131,32 @@
   @keyframes fillUp { from { transform: scaleY(.12); } to { transform: scaleY(1); } }
   @keyframes slideBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  /* スマホ最適化 */
+  html, body { overflow-x: hidden; }
+  input, textarea, button { max-width: 100%; }
+  .row > div { min-width: 0; }
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 16px 16px 14px; }
+    h1 { font-size: 23px; }
+    main { padding: 16px 12px calc(44px + env(safe-area-inset-bottom)); }
+    .card { padding: 18px 14px; margin-bottom: 12px; }
+    .step h2 { font-size: 17px; }
+    .step .en { display: none; }
+    .hint { margin-left: 0; }
+    input[type="text"], input[type="date"], input[type="time"], input[type="number"] {
+      font-size: 17px; padding: 14px 10px; min-height: 54px;
+    }
+    textarea { font-size: 16px; }
+    .people button { flex: 1 1 42%; min-width: 0; padding: 16px 10px; font-size: 19px; }
+    .cats button { flex: 1 1 28%; min-width: 0; padding: 14px 6px; font-size: 16px; }
+    .presets button { flex: 1 1 44%; padding: 12px 6px; font-size: 15px; }
+    .row { gap: 8px; }
+    .row .arrow { font-size: 16px; }
+    .submit { font-size: 18px; padding: 18px 10px; letter-spacing: .14em; min-height: 58px; }
+    .summary { font-size: 16px; }
+    .break { font-size: 15px; }
+    .load-bar { width: min(220px, 70vw); }
+  }
 </style>
 </head>
 <body>
