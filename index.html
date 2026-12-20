@@ -33,7 +33,7 @@
   .step.done .num { background: #35b586; transform: scale(1.12); }
   .step h2 { font-size: 19px; margin: 0; }
   .hint { color: #71808f; font-size: 13px; margin: -6px 0 12px 40px; }
-  input[type="text"], input[type="date"], input[type="time"] {
+  input[type="text"], input[type="date"], input[type="time"], input[type="number"] {
     width: 100%; font-size: 20px; padding: 14px; border: 2px solid #d5dee6; border-radius: 14px; background: #fff;
     transition: border-color .2s ease, box-shadow .2s ease;
   }
@@ -157,6 +157,13 @@
         </div>
       </div>
       <div class="presets" id="presets"></div>
+      <div class="tlabel" style="margin-top:16px;">休憩時間（自動で入りますが、変えられます）</div>
+      <div class="cats" id="breakBtns"></div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <input type="number" id="breakCustom" min="0" max="240" step="5" placeholder="その他の分数（例：30）">
+        </div>
+      </div>
       <div class="break" id="breakInfo"></div>
     </div>
 
@@ -200,6 +207,7 @@ const PRESETS = [
 let passcode = localStorage.getItem("kintai_passcode") || "";
 let selectedPerson = "";
 let selectedCategory = "出勤";
+let breakOverride = null; // null = 自動
 
 const $ = (id) => document.getElementById(id);
 
@@ -231,12 +239,17 @@ function spanMinutes() {
   return (eh * 60 + em) - (sh * 60 + sm);
 }
 
-function breakMinutes() {
+function autoBreakMinutes() {
   if (selectedCategory !== "出勤") return 0;
   const span = spanMinutes();
   if (span >= 480) return 60;
   if (span >= 360) return 45;
   return 0;
+}
+
+function breakMinutes() {
+  if (selectedCategory !== "出勤") return 0;
+  return breakOverride === null ? autoBreakMinutes() : breakOverride;
 }
 
 function fmtDate(v) {
@@ -253,8 +266,10 @@ function refresh() {
   if (selectedCategory === "出勤") {
     bi.textContent = span <= 0
       ? "⚠️ 終了は開始より後にしてください"
-      : "☕ 休憩：" + (b === 0 ? "なし" : b + "分") + "（自動で入ります）";
+      : "☕ 休憩：" + (b === 0 ? "なし" : b + "分")
+        + (breakOverride === null ? "（自動）" : "（手動で変更中）");
   }
+  renderBreakBtns();
   $("timeCard").classList.toggle("hidden", selectedCategory !== "出勤");
 
   $("step1").classList.toggle("done", !!selectedPerson);
@@ -290,12 +305,40 @@ function renderCats() {
   });
 }
 
+function renderBreakBtns() {
+  const box = $("breakBtns");
+  if (!box) return;
+  const auto = autoBreakMinutes();
+  const opts = [
+    ["自動（" + (auto === 0 ? "なし" : auto + "分") + "）", null],
+    ["なし", 0],
+    ["45分", 45],
+    ["60分", 60]
+  ];
+  box.innerHTML = "";
+  opts.forEach(([label, val]) => {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    btn.className = breakOverride === val ? "sel" : "";
+    btn.onclick = () => {
+      breakOverride = val;
+      $("breakCustom").value = "";
+      refresh(); popBreak();
+    };
+    box.appendChild(btn);
+  });
+}
+
 function renderPresets() {
   const box = $("presets");
   PRESETS.forEach(([label, s, e]) => {
     const btn = document.createElement("button");
     btn.textContent = label;
-    btn.onclick = () => { $("start").value = s; $("end").value = e; refresh(); popBreak(); };
+    btn.onclick = () => {
+      $("start").value = s; $("end").value = e;
+      breakOverride = null; $("breakCustom").value = "";
+      refresh(); popBreak();
+    };
     box.appendChild(btn);
   });
 }
@@ -387,6 +430,11 @@ $("againBtn").onclick = () => {
 
 $("start").onchange = () => { refresh(); popBreak(); };
 $("end").onchange = () => { refresh(); popBreak(); };
+$("breakCustom").oninput = () => {
+  const v = $("breakCustom").value;
+  breakOverride = v === "" ? null : Math.max(0, Math.min(240, Number(v) || 0));
+  refresh();
+};
 $("date").onchange = refresh;
 $("date").value = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 renderCats();
