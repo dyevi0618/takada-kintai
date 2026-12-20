@@ -3,175 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>勤怠入力</title>
+<title>勤怠入力 | 高田児童クラブ</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; border-radius: 0 !important; }
   body {
-    font-family: -apple-system, "Hiragino Sans", sans-serif; margin: 0; color: #1c2733;
-    background: linear-gradient(160deg, #e8f5ee 0%, #eef4fb 55%, #fdf3e7 100%);
-    min-height: 100vh;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    margin: 0; color: #16202c; background: #e9edf1; min-height: 100vh;
   }
-  main { max-width: 540px; margin: 0 auto; padding: 24px 16px 56px; }
-  header { text-align: center; margin-bottom: 18px; animation: fadeDown .5s ease both; }
-  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: .04em; }
-  .sub { color: #5b6b7a; font-size: 15px; line-height: 1.6; }
+  /* ヘッダー */
+  .topbar { background: #0d2137; color: #fff; border-bottom: 4px solid #c8a24a; }
+  .topbar-inner { max-width: 640px; margin: 0 auto; padding: 18px 20px 16px; }
+  .org { font-size: 12px; letter-spacing: .35em; color: #b9c9da; margin-bottom: 4px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .18em; font-weight: 800; }
+  .topbar .sub { font-size: 13px; color: #b9c9da; margin-top: 6px; letter-spacing: .05em; }
+  main { max-width: 640px; margin: 0 auto; padding: 22px 16px 56px; }
   .card {
-    background: rgba(255,255,255,.94); border-radius: 20px; padding: 20px 18px; margin-bottom: 16px;
-    box-shadow: 0 6px 24px rgba(28,60,45,.10);
-    animation: fadeUp .45s ease both;
+    background: #fff; border: 1px solid #c9d3dd; border-top: 3px solid #0d2137;
+    padding: 20px 18px; margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(13,33,55,.08);
+    animation: fadeUp .4s ease both;
   }
-  .card:nth-of-type(2) { animation-delay: .06s; }
-  .card:nth-of-type(3) { animation-delay: .12s; }
-  .card:nth-of-type(4) { animation-delay: .18s; }
-  .step { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .card:nth-of-type(2) { animation-delay: .05s; }
+  .card:nth-of-type(3) { animation-delay: .1s; }
+  .card:nth-of-type(4) { animation-delay: .15s; }
+  .step { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
   .step .num {
-    width: 30px; height: 30px; border-radius: 50%; flex: none;
-    background: #0b7a55; color: #fff; font-weight: 800; font-size: 16px;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform .25s ease, background .25s ease;
+    width: 32px; height: 32px; flex: none; background: #0d2137; color: #fff;
+    font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: background .25s ease;
   }
-  .step.done .num { background: #35b586; transform: scale(1.12); }
-  .step h2 { font-size: 19px; margin: 0; }
-  .hint { color: #71808f; font-size: 13px; margin: -6px 0 12px 40px; }
-  input[type="text"], input[type="date"], input[type="time"], input[type="number"] {
-    width: 100%; font-size: 20px; padding: 14px; border: 2px solid #d5dee6; border-radius: 14px; background: #fff;
-    transition: border-color .2s ease, box-shadow .2s ease;
+  .step.done .num { background: #0b7a55; }
+  .step h2 { font-size: 18px; margin: 0; letter-spacing: .08em; }
+  .step .en { font-size: 10px; letter-spacing: .3em; color: #8496a8; margin-left: auto; }
+  .hint { color: #68798c; font-size: 13px; margin: -6px 0 12px 44px; }
+  input[type="text"], input[type="date"], input[type="time"], input[type="number"], textarea {
+    width: 100%; font-size: 19px; padding: 13px 14px; border: 1.5px solid #aebccb;
+    background: #fbfcfd; font-family: inherit; transition: border-color .2s ease, box-shadow .2s ease;
   }
-  input:focus { outline: none; border-color: #0b7a55; box-shadow: 0 0 0 4px rgba(11,122,85,.15); }
+  textarea { font-size: 16px; min-height: 64px; resize: vertical; line-height: 1.6; }
+  input:focus, textarea:focus { outline: none; border-color: #0d2137; box-shadow: 0 0 0 3px rgba(13,33,55,.14); background: #fff; }
   .row { display: flex; gap: 12px; align-items: flex-end; }
   .row > div { flex: 1; }
-  .row .arrow { flex: none; font-size: 22px; color: #93a5b5; padding-bottom: 14px; }
-  .tlabel { font-size: 14px; font-weight: 700; color: #43566a; margin-bottom: 6px; }
+  .row .arrow { flex: none; font-size: 20px; color: #8496a8; padding-bottom: 14px; }
+  .tlabel { font-size: 13px; font-weight: 800; color: #33465c; letter-spacing: .12em; margin-bottom: 6px; }
   .people, .cats { display: flex; flex-wrap: wrap; gap: 10px; }
   .people button, .cats button {
-    font-size: 19px; padding: 15px 22px; border-radius: 16px; border: 2px solid #d5dee6;
-    background: #fff; cursor: pointer; min-width: 104px; font-weight: 600;
-    transition: all .18s ease;
+    font-size: 18px; padding: 14px 22px; border: 1.5px solid #aebccb; background: #fff;
+    cursor: pointer; min-width: 108px; font-weight: 700; letter-spacing: .06em;
+    transition: all .16s ease;
   }
-  .cats button { font-size: 17px; padding: 12px 16px; min-width: 0; }
-  .people button:active, .cats button:active { transform: scale(.95); }
+  .cats button { font-size: 16px; padding: 11px 16px; min-width: 0; }
+  .people button:active, .cats button:active { transform: scale(.96); }
   .people button.sel, .cats button.sel {
-    border-color: #0b7a55; background: #0b7a55; color: #fff; font-weight: 800;
-    transform: translateY(-2px); box-shadow: 0 6px 16px rgba(11,122,85,.35);
+    background: #0d2137; border-color: #0d2137; color: #fff;
+    box-shadow: inset 0 -3px 0 #c8a24a, 0 4px 12px rgba(13,33,55,.3);
   }
   .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .presets button {
-    font-size: 14px; padding: 9px 13px; border-radius: 999px; border: 1.5px solid #bcd8cb;
-    background: #f2faf6; color: #0b7a55; font-weight: 700; cursor: pointer; transition: all .15s ease;
+    font-size: 14px; padding: 9px 13px; border: 1.5px solid #0d2137; background: #fff;
+    color: #0d2137; font-weight: 700; cursor: pointer; transition: all .15s ease;
   }
-  .presets button:active { transform: scale(.94); background: #dff2e8; }
+  .presets button:active { background: #0d2137; color: #fff; }
   .break {
-    font-size: 17px; font-weight: 700; text-align: center;
-    background: #eef6f1; border: 1.5px dashed #9fcbb5; border-radius: 14px; padding: 13px; margin-top: 14px;
-    transition: all .25s ease;
+    font-size: 16px; font-weight: 800; text-align: center; letter-spacing: .05em;
+    background: #eef3f8; border: 1.5px solid #c9d3dd; border-left: 5px solid #c8a24a;
+    padding: 13px; margin-top: 14px; transition: all .25s ease;
   }
   .break.pop { animation: pop .35s ease; }
   .summary {
-    font-size: 18px; line-height: 1.75; background: #fff8ec; border: 1.5px solid #f0d9ac;
-    border-radius: 14px; padding: 14px 16px; text-align: center; font-weight: 700;
+    font-size: 17px; line-height: 1.8; background: #f7f9fb; border: 1.5px solid #c9d3dd;
+    border-left: 5px solid #0d2137; padding: 14px 16px; font-weight: 700;
   }
-  .summary .dim { color: #8a7a5c; font-weight: 600; font-size: 15px; }
+  .summary .dim { color: #68798c; font-weight: 600; font-size: 14px; }
+  .summary .cmt { font-size: 15px; color: #33465c; white-space: pre-wrap; word-break: break-word; }
   .submit {
-    width: 100%; font-size: 21px; font-weight: 800; padding: 18px; border: none; border-radius: 16px;
-    background: linear-gradient(135deg, #0b7a55, #12a06e); color: #fff; cursor: pointer; margin-top: 16px;
-    box-shadow: 0 8px 20px rgba(11,122,85,.35); transition: all .18s ease; letter-spacing: .06em;
+    width: 100%; font-size: 19px; font-weight: 800; padding: 17px; border: none;
+    background: #0d2137; color: #fff; cursor: pointer; margin-top: 16px;
+    box-shadow: inset 0 -4px 0 #c8a24a, 0 6px 16px rgba(13,33,55,.3);
+    transition: all .16s ease; letter-spacing: .22em;
   }
-  .submit:active { transform: scale(.98); }
-  .submit:disabled { background: #b9c9c1; box-shadow: none; }
-  .msg { font-size: 16px; margin-top: 14px; min-height: 24px; text-align: center; }
+  .submit:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #c8a24a; }
+  .submit:disabled { background: #93a5b5; box-shadow: none; }
+  .msg { font-size: 15px; margin-top: 14px; min-height: 22px; text-align: center; }
   .msg.ok { color: #0b7a55; font-weight: 800; }
-  .msg.err { color: #c0392b; font-weight: 700; }
+  .msg.err { color: #b3261e; font-weight: 700; }
   .shake { animation: shake .4s ease; }
   .hidden { display: none !important; }
-  .gate-icon { font-size: 44px; text-align: center; margin-bottom: 8px; animation: bob 2.2s ease-in-out infinite; }
-  .done-wrap { text-align: center; padding: 18px 0 6px; }
+  .gate-note { color: #68798c; font-size: 13px; line-height: 1.7; margin-top: 12px; }
+  /* ローディング */
+  #loading {
+    position: fixed; inset: 0; background: rgba(9,24,41,.92); z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  #loading.show { opacity: 1; pointer-events: auto; }
+  .load-box { width: 74px; height: 74px; border: 3px solid rgba(255,255,255,.25); position: relative; overflow: hidden; }
+  .load-box::before {
+    content: ""; position: absolute; inset: 0; background: #c8a24a;
+    transform-origin: bottom; animation: fillUp 1.1s ease-in-out infinite alternate;
+  }
+  .load-text { color: #fff; font-size: 15px; letter-spacing: .45em; font-weight: 700; text-indent: .45em; }
+  .load-bar { width: 220px; height: 4px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .load-bar::before {
+    content: ""; display: block; height: 100%; width: 40%; background: #c8a24a;
+    animation: slideBar 1s ease-in-out infinite;
+  }
+  /* 完了 */
+  .done-wrap { text-align: center; padding: 14px 0 6px; }
   .done-check {
-    width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%;
-    background: #0b7a55; color: #fff; font-size: 46px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    animation: popIn .5s cubic-bezier(.2,1.6,.4,1) both;
-    box-shadow: 0 10px 26px rgba(11,122,85,.4);
+    width: 82px; height: 82px; margin: 0 auto 16px; background: #0d2137; color: #fff;
+    font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 -5px 0 #c8a24a; animation: popIn .45s cubic-bezier(.2,1.5,.4,1) both;
   }
-  .done-wrap h2 { font-size: 23px; margin: 0 0 8px; }
-  .done-wrap p { color: #5b6b7a; line-height: 1.7; margin: 0 0 6px; }
+  .done-wrap h2 { font-size: 22px; margin: 0 0 10px; letter-spacing: .12em; }
+  .done-wrap p { color: #4c5f73; line-height: 1.8; margin: 0 0 6px; }
   .again {
-    margin-top: 14px; font-size: 16px; font-weight: 700; padding: 13px 26px; border-radius: 999px;
-    border: 2px solid #0b7a55; background: #fff; color: #0b7a55; cursor: pointer; transition: all .15s ease;
+    margin-top: 16px; font-size: 16px; font-weight: 800; padding: 13px 28px;
+    border: 2px solid #0d2137; background: #fff; color: #0d2137; cursor: pointer;
+    letter-spacing: .1em; transition: all .15s ease;
   }
-  .again:active { transform: scale(.96); }
-  footer { text-align: center; color: #8fa1b1; font-size: 13px; line-height: 1.7; margin-top: 6px; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.045); } 100% { transform: scale(1); } }
-  @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  .again:active { background: #0d2137; color: #fff; }
+  footer { text-align: center; color: #8496a8; font-size: 12.5px; line-height: 1.8; margin-top: 4px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @keyframes popIn { 0% { transform: scale(0) rotate(-8deg); } 100% { transform: scale(1) rotate(0); } }
   @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes fillUp { from { transform: scaleY(.12); } to { transform: scaleY(1); } }
+  @keyframes slideBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>🕐 勤怠入力</h1>
-    <div class="sub">名前を選んで、時間を入れて送信するだけ。<br>申請はこちらでまとめて行います。</div>
-  </header>
 
+<div id="loading" aria-hidden="true">
+  <div class="load-box"></div>
+  <div class="load-text">確認中</div>
+  <div class="load-bar"></div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="org">TAKADA JIDOU CLUB</div>
+    <h1>勤怠入力</h1>
+    <div class="sub">勤務内容を入力してください。申請は担当がまとめて行います。</div>
+  </div>
+</div>
+
+<main>
   <!-- 合言葉 -->
   <div class="card" id="gate">
-    <div class="gate-icon">🔑</div>
-    <div class="step"><div class="num">!</div><h2>合言葉を入れてください</h2></div>
-    <input type="text" id="passcode" autocomplete="off" placeholder="合言葉">
+    <div class="step"><div class="num">鍵</div><h2>合言葉の入力</h2><span class="en">ACCESS</span></div>
+    <input type="text" id="passcode" autocomplete="off" placeholder="合言葉を入力してください">
     <button class="submit" id="gateBtn">はじめる</button>
     <div class="msg" id="gateMsg"></div>
+    <div class="gate-note">このサイトは関係者専用です。合言葉は担当からお伝えしたものをご入力ください。</div>
   </div>
 
   <div id="form" class="hidden">
     <!-- 1 名前 -->
     <div class="card">
-      <div class="step" id="step1"><div class="num">1</div><h2>名前を選ぶ</h2></div>
+      <div class="step" id="step1"><div class="num">1</div><h2>名前の選択</h2><span class="en">NAME</span></div>
       <div class="people" id="people"></div>
     </div>
 
     <!-- 2 日付と区分 -->
     <div class="card">
-      <div class="step" id="step2"><div class="num">2</div><h2>日付と区分</h2></div>
+      <div class="step" id="step2"><div class="num">2</div><h2>日付・区分の選択</h2><span class="en">DATE / TYPE</span></div>
       <div class="tlabel">日付</div>
       <input type="date" id="date">
-      <div class="tlabel" style="margin-top:14px;">区分</div>
+      <div class="tlabel" style="margin-top:16px;">区分</div>
       <div class="cats" id="cats"></div>
+      <div class="tlabel" style="margin-top:16px;">コメント（任意）</div>
+      <textarea id="comment" maxlength="200" placeholder="特記事項があればご入力ください（例：保護者会参加）"></textarea>
     </div>
 
     <!-- 3 時間 -->
     <div class="card" id="timeCard">
-      <div class="step" id="step3"><div class="num">3</div><h2>時間を入れる</h2></div>
-      <div class="hint">よくある時間はボタンで一発入力できます</div>
+      <div class="step" id="step3"><div class="num">3</div><h2>勤務時間の入力</h2><span class="en">TIME</span></div>
+      <div class="hint">よくある時間はボタンで入力できます</div>
       <div class="row">
         <div>
-          <div class="tlabel">開始</div>
+          <div class="tlabel">開始時刻</div>
           <input type="time" id="start" value="13:00" step="900">
         </div>
-        <div class="arrow">→</div>
+        <div class="arrow">―</div>
         <div>
-          <div class="tlabel">終了</div>
+          <div class="tlabel">終了時刻</div>
           <input type="time" id="end" value="18:00" step="900">
         </div>
       </div>
       <div class="presets" id="presets"></div>
-      <div class="tlabel" style="margin-top:16px;">休憩時間（自動で入りますが、変えられます）</div>
+      <div class="tlabel" style="margin-top:18px;">休憩時間（自動入力・変更可）</div>
       <div class="cats" id="breakBtns"></div>
-      <div class="row" style="margin-top:10px;">
-        <div>
-          <input type="number" id="breakCustom" min="0" max="240" step="5" placeholder="その他の分数（例：30）">
-        </div>
+      <div style="margin-top:10px;">
+        <input type="number" id="breakCustom" min="0" max="240" step="5" placeholder="その他の分数（例：30）">
       </div>
       <div class="break" id="breakInfo"></div>
     </div>
 
     <!-- 確認と送信 -->
     <div class="card">
-      <div class="step"><div class="num">✓</div><h2>確認して送信</h2></div>
+      <div class="step"><div class="num">✓</div><h2>内容の確認・送信</h2><span class="en">CONFIRM</span></div>
       <div class="summary" id="summary"></div>
-      <button class="submit" id="sendBtn">この内容で送信する</button>
+      <button class="submit" id="sendBtn">送信する</button>
       <div class="msg" id="msg"></div>
     </div>
   </div>
@@ -180,16 +214,16 @@
   <div class="card hidden" id="done">
     <div class="done-wrap">
       <div class="done-check">✓</div>
-      <h2>送信しました！</h2>
+      <h2>送信が完了しました</h2>
       <p id="doneText"></p>
-      <p>昼と夜に確認して、シダックスへ申請します。</p>
-      <button class="again" id="againBtn">別の日も入力する</button>
+      <p>昼と夜に確認し、シダックスへ申請いたします。</p>
+      <button class="again" id="againBtn">別の日を入力する</button>
     </div>
   </div>
 
   <footer>
-    同じ日を入れ直すと上書きされます。<br>
-    申請済みの日は直せないので、担当に声をかけてください。
+    同じ日付を再度入力した場合は、内容が上書きされます。<br>
+    申請済みの日付は修正できません。担当までご連絡ください。
   </footer>
 </main>
 
@@ -204,12 +238,13 @@ const PRESETS = [
   ["8:00〜14:00", "08:00", "14:00"]
 ];
 
-let passcode = localStorage.getItem("kintai_passcode") || "";
+let passcode = "";
 let selectedPerson = "";
 let selectedCategory = "出勤";
-let breakOverride = null; // null = 自動
+let breakOverride = null;
 
 const $ = (id) => document.getElementById(id);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function rpc(name, args) {
   const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {
@@ -259,19 +294,21 @@ function fmtDate(v) {
   return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + w + "）";
 }
 
+function esc(s) {
+  return s.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function refresh() {
   const b = breakMinutes();
   const span = spanMinutes();
-  const bi = $("breakInfo");
   if (selectedCategory === "出勤") {
-    bi.textContent = span <= 0
-      ? "⚠️ 終了は開始より後にしてください"
-      : "☕ 休憩：" + (b === 0 ? "なし" : b + "分")
+    $("breakInfo").textContent = span <= 0
+      ? "終了時刻は開始時刻より後に設定してください"
+      : "休憩時間：" + (b === 0 ? "なし" : b + "分")
         + (breakOverride === null ? "（自動）" : "（手動で変更中）");
   }
   renderBreakBtns();
   $("timeCard").classList.toggle("hidden", selectedCategory !== "出勤");
-
   $("step1").classList.toggle("done", !!selectedPerson);
   $("step2").classList.toggle("done", !!$("date").value);
   $("step3").classList.toggle("done", selectedCategory !== "出勤" || span > 0);
@@ -282,8 +319,10 @@ function refresh() {
     detail += "　" + ($("start").value || "--:--") + "〜" + ($("end").value || "--:--")
       + "　休憩" + (b === 0 ? "なし" : b + "分");
   }
-  $("summary").innerHTML = name + "さん<br>" + fmtDate($("date").value) + "　" + detail
-    + '<br><span class="dim">この内容で送ります</span>';
+  const cmt = $("comment").value.trim();
+  $("summary").innerHTML = esc(name) + "　" + fmtDate($("date").value) + "<br>" + esc(detail)
+    + (cmt ? '<br><span class="cmt">コメント：' + esc(cmt) + "</span>" : "")
+    + '<br><span class="dim">上記の内容で送信します</span>';
 }
 
 function popBreak() {
@@ -366,16 +405,25 @@ async function openForm() {
 $("gateBtn").onclick = async () => {
   passcode = $("passcode").value.trim();
   $("gateMsg").textContent = "";
+  if (!passcode) {
+    $("gateMsg").className = "msg err";
+    $("gateMsg").textContent = "合言葉をご入力ください。";
+    return;
+  }
   $("gateBtn").disabled = true;
+  $("loading").classList.add("show");
   try {
+    const started = Date.now();
     await openForm();
-    localStorage.setItem("kintai_passcode", passcode);
+    const elapsed = Date.now() - started;
+    if (elapsed < 1100) await wait(1100 - elapsed);
   } catch (err) {
     $("gateMsg").className = "msg err";
-    $("gateMsg").textContent = "合言葉が違うみたいです。もう一度確認してください。";
+    $("gateMsg").textContent = "合言葉が正しくありません。ご確認のうえ、再度ご入力ください。";
     const g = $("gate");
     g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
   } finally {
+    $("loading").classList.remove("show");
     $("gateBtn").disabled = false;
   }
 };
@@ -384,14 +432,16 @@ $("passcode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("gat
 $("sendBtn").onclick = async () => {
   const msg = $("msg");
   msg.className = "msg"; msg.textContent = "";
-  if (!selectedPerson) { msg.className = "msg err"; msg.textContent = "① 名前を選んでください。"; window.scrollTo({top:0, behavior:"smooth"}); return; }
-  if (!$("date").value) { msg.className = "msg err"; msg.textContent = "② 日付を選んでください。"; return; }
+  if (!selectedPerson) { msg.className = "msg err"; msg.textContent = "① 名前を選択してください。"; window.scrollTo({top:0, behavior:"smooth"}); return; }
+  if (!$("date").value) { msg.className = "msg err"; msg.textContent = "② 日付を選択してください。"; return; }
   if (selectedCategory === "出勤" && spanMinutes() <= 0) {
-    msg.className = "msg err"; msg.textContent = "③ 終了は開始より後の時間にしてください。"; return;
+    msg.className = "msg err"; msg.textContent = "③ 終了時刻は開始時刻より後に設定してください。"; return;
   }
   $("sendBtn").disabled = true;
-  $("sendBtn").textContent = "送信中…";
+  $("loading").querySelector(".load-text").textContent = "送信中";
+  $("loading").classList.add("show");
   try {
+    const started = Date.now();
     await rpc("kintai_submit", {
       p_passcode: passcode,
       p_person: selectedPerson,
@@ -399,13 +449,18 @@ $("sendBtn").onclick = async () => {
       p_category: selectedCategory,
       p_start: selectedCategory === "出勤" ? $("start").value : null,
       p_end: selectedCategory === "出勤" ? $("end").value : null,
-      p_break: breakMinutes()
+      p_break: breakMinutes(),
+      p_comment: $("comment").value.trim() || null
     });
+    const elapsed = Date.now() - started;
+    if (elapsed < 900) await wait(900 - elapsed);
     const b = breakMinutes();
-    $("doneText").textContent = selectedPerson + "さん　" + fmtDate($("date").value) + "　" + selectedCategory
+    const cmt = $("comment").value.trim();
+    $("doneText").textContent = selectedPerson + "　" + fmtDate($("date").value) + "　" + selectedCategory
       + (selectedCategory === "出勤"
         ? "　" + $("start").value + "〜" + $("end").value + "　休憩" + (b === 0 ? "なし" : b + "分")
-        : "");
+        : "")
+      + (cmt ? "　コメント：" + cmt : "");
     $("form").classList.add("hidden");
     $("done").classList.remove("hidden");
     window.scrollTo({top:0, behavior:"smooth"});
@@ -413,14 +468,16 @@ $("sendBtn").onclick = async () => {
     msg.className = "msg err";
     msg.textContent = "送信できませんでした：" + err.message;
   } finally {
+    $("loading").classList.remove("show");
+    $("loading").querySelector(".load-text").textContent = "確認中";
     $("sendBtn").disabled = false;
-    $("sendBtn").textContent = "この内容で送信する";
   }
 };
 
 $("againBtn").onclick = () => {
   $("done").classList.add("hidden");
   $("form").classList.remove("hidden");
+  $("comment").value = "";
   const d = new Date($("date").value + "T00:00:00");
   d.setDate(d.getDate() + 1);
   $("date").value = d.toISOString().slice(0, 10);
@@ -436,14 +493,11 @@ $("breakCustom").oninput = () => {
   refresh();
 };
 $("date").onchange = refresh;
+$("comment").oninput = refresh;
 $("date").value = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 renderCats();
 renderPresets();
 refresh();
-if (passcode) {
-  $("passcode").value = passcode;
-  openForm().catch(() => { localStorage.removeItem("kintai_passcode"); });
-}
 </script>
 </body>
 </html>
