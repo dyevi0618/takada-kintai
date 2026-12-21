@@ -562,9 +562,17 @@ $("breakCustom").oninput = () => {
   breakOverride = v === "" ? null : Math.max(0, Math.min(240, Number(v) || 0));
   refresh();
 };
-$("date").onchange = refresh;
+$("date").onchange = () => {
+  const v = $("date").value;
+  if (v && new Date(v + "T00:00:00").getDay() === 0) {
+    selectedCategory = "法定休";
+    renderCats();
+  }
+  refresh();
+};
 $("comment").oninput = refresh;
 $("date").value = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+if (new Date($("date").value + "T00:00:00").getDay() === 0) selectedCategory = "法定休";
 renderCats();
 renderPresets();
 refresh();
